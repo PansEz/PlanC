@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Payment — PlanC{% endblock %}
+{% set price = '฿{:,}'.format(plan.price) %}
+{% block content %}
+<div class="checkout">
+  <h1>Payment</h1>
+  <p class="muted">Email: <b>{{ email }}</b> • Plan: <b>{{ plan.label }}</b></p>
+  <div class="checkout-grid">
+    <section class="card">
+      <h2>Scan the PromptPay QR code to pay</h2>
+      <div class="qr">
+        <img src="{{ url_for('static', filename=qr) }}" alt="{{ 'PromptPay QR code placeholder' if is_placeholder else 'PromptPay QR code' }}">
+        {% if is_placeholder %}<p class="note">Sample image only. It cannot be scanned to pay.</p>{% endif %}
+      </div>
+      <div class="bank">
+        <b>{{ config.PROMPTPAY_NUMBER }}</b>
+        <div>{{ config.PROMPTPAY_NAME }}</div>
+        <div class="row"><span>Amount</span><span class="price">{{ price }}</span></div>
+      </div>
+      <form method="post" action="{{ url_for('billing.checkout_confirm') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="agree"><input type="checkbox" id="agree" name="agree" value="1" required> I confirm that I have paid</label>
+        <div class="actions">
+          <a href="{{ back_url }}">Back</a>
+          <button class="btn accent" id="payBtn">Confirm payment</button>
+        </div>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Order summary</h2>
+      <div class="row"><span>Plan</span><span>{{ plan.label }}</span></div>
+      <div class="row"><span>Duration</span><span>{{ plan.days }} days</span></div>
+      <div class="row total"><span>Total</span><span class="price">{{ price }}</span></div>
+      <p class="note">Your membership starts as soon as you confirm.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

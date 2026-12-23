@@ -1,0 +1,20 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Private or generated on this machine
+.env
+instance/
+static/img/promptpay.png
+data/logs/
+models/
+trt_cache/
+
+# Copy of the project before the 2026 upgrade
+_backup_original/
+
+# Kept on this machine: photos of real people, and old personal notes
+test/images/
+docs/notes/

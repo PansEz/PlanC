@@ -1,0 +1,33 @@
+{% set home = url_for('main.landing') %}
+<header class="site-header">
+  <div class="nav">
+    <a class="brand" href="{{ home }}"><span class="brand-mark" aria-hidden="true">C</span>PlanC</a>
+    <button type="button" class="btn outline nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <nav class="nav-links" id="nav-links" aria-label="Main menu">
+      <a href="{{ home }}#how">How it works</a>
+      <a href="{{ home }}#features">Features</a>
+      <a href="{{ home }}#use">Use cases</a>
+      <a href="{{ home }}#faq">FAQ</a>
+      {% if current_user.is_authenticated %}
+      <a class="btn accent" href="{{ url_for('dashboard.dashboard') }}">Dashboard</a>
+      <details class="user-menu">
+        <summary>
+          <span class="avatar" aria-hidden="true">{{ current_user.email[0]|upper }}</span>
+          <span class="name">{{ current_user.email.split('@')[0] }}</span>
+        </summary>
+        <div class="dropdown">
+          <p>{{ current_user.email }}</p>
+          <a href="{{ url_for('billing.account') }}">My account</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="danger">Log out</button>
+          </form>
+        </div>
+      </details>
+      {% else %}
+      <a class="btn outline" href="{{ url_for('auth.login') }}">Login</a>
+      <a class="btn accent" href="{{ url_for('billing.register') }}">Subscribe</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>

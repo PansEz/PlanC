@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block body_class %}landing{% endblock %}
+{% macro card(title, text) %}
+<article class="card" data-animate><h3>{{ title }}</h3><p>{{ text }}</p></article>
+{% endmacro %}
+
+{% block content %}
+<section class="hero" id="hero">
+  <h1 data-animate>The Future of Advertising — <span>PlanC</span></h1>
+  <p class="desc" data-animate>
+    Signage that understands its audience. PlanC uses AIoT to analyse viewers in real time,
+    picks a matching ad automatically, and brings the results together in one dashboard.
+  </p>
+  <div class="hero-media" data-animate>
+    <svg class="glow-runner" viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="glowStroke">
+          <stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/>
+        </linearGradient>
+      </defs>
+      <rect class="trace" x="1.5" y="1.5" width="97" height="53" rx="4.5" fill="none" stroke="url(#glowStroke)" stroke-width="1.8" pathLength="1080"/>
+    </svg>
+    <img src="{{ url_for('static', filename='img/hero.png') }}" width="1385" height="765"
+         alt="Statues of a man and a woman with face detection boxes, surrounded by ads">
+  </div>
+  <div class="cta" data-animate>
+    {% if current_user.is_authenticated %}
+      {% if config.INVEST_FORM_URL %}
+      <a class="btn accent" href="{{ config.INVEST_FORM_URL }}" target="_blank" rel="noopener">Invest with us</a>
+      {% else %}
+      <a class="btn accent" href="{{ url_for('dashboard.dashboard') }}">Open dashboard</a>
+      {% endif %}
+    {% else %}
+    <a class="btn accent" href="{{ url_for('auth.login') }}">Get started (Login)</a>
+    {% endif %}
+    <a class="btn outline" href="#features">See features</a>
+  </div>
+</section>
+
+<section id="how">
+  <h2 data-animate>How it Works</h2>
+  <p class="sub" data-animate>From the camera to the ad screen, with results in the dashboard</p>
+  <ol class="steps">
+    <li data-animate><strong>1. Webcam</strong><span>Captures the audience in front of the screen, live</span></li>
+    <li data-animate><strong>2. AI</strong><span>Detects faces and estimates gender on the device</span></li>
+    <li data-animate><strong>3. Selector</strong><span>Finds the main audience group and picks an ad from its folder</span></li>
+    <li data-animate><strong>4. Display</strong><span>Plays the new ad when the current one ends</span></li>
+    <li data-animate><strong>5. Dashboard</strong><span>Upload the CSV log to review past results</span></li>
+  </ol>
+</section>
+
+<section id="features">
+  <h2 data-animate>Key Features</h2>
+  <div class="grid">
+    {{ card("Real-time Audience Sensing", "A camera and AI estimate gender and approximate age, then match ads to the main audience group") }}
+    {{ card("Edge + ONNX", "Runs on site with ONNX Runtime, on a CPU or a CUDA GPU") }}
+    {{ card("Actionable Dashboard", "Summarises detections, gender, time, ads shown and FPS") }}
+    {{ card("Privacy-first", "Saves no face images, only overall statistics") }}
+  </div>
+</section>
+
+<section id="use">
+  <h2 data-animate>Use Cases</h2>
+  <div class="grid">
+    {{ card("Shopping malls", "Switch ads by audience, collect overall statistics and report them as charts") }}
+    {{ card("Transport stations", "Adapt ads as the audience changes through the day") }}
+    {{ card("Shops and restaurants", "Choose ads automatically and see which audience each one reached") }}
+  </div>
+</section>
+
+<section id="faq">
+  <h2 data-animate>FAQ</h2>
+  <div class="grid">
+    {{ card("Are face images stored?", "No. Only statistics are written to a CSV file") }}
+    {{ card("Is internet access always needed?", "Not for the camera app once its model is downloaded. The dashboard chart does need it") }}
+    {{ card("Which ad files are supported?", "MP4 (H.264). Put them in the male, female or neutral folder and they play in rotation") }}
+    {{ card("How do I see the results?", "Upload the camera app's CSV file on the dashboard page") }}
+  </div>
+</section>
+{% endblock %}

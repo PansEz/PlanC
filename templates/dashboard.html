@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — PlanC{% endblock %}
+{% macro key(name, label) %}<i class="key {{ name }}"></i>{{ label }}{% endmacro %}
+
+{% block content %}
+<div class="dash">
+  <header class="dash-head">
+    <div>
+      <h1>Audience</h1>
+      <p class="muted"><span id="subtitle">Who saw your screen, and when</span><span id="source"></span></p>
+    </div>
+    <div class="dash-actions" id="actions" hidden>
+      <a class="btn outline" id="download">Export CSV</a>
+      <button class="btn accent" type="button" data-pick>Upload log</button>
+    </div>
+    <input id="file" type="file" accept=".csv,.gz,text/csv" hidden>
+  </header>
+  <p class="status" id="status" role="status"></p>
+
+  <section class="drop" id="welcome" hidden>
+    <h2>Add a log to see your audience</h2>
+    <p class="muted">Drop the CSV file from the camera app here. It is saved as <code>data/logs/ad_log.csv</code>.</p>
+    <div class="drop-actions">
+      <button class="btn accent" type="button" data-pick>Choose a file</button>
+      <button class="btn outline" type="button" id="sampleBtn">Try sample data</button>
+    </div>
+  </section>
+
+  <div id="results" hidden>
+    <div class="filters">
+      <div class="segments" role="group" aria-label="Time range">
+        <button type="button" data-minutes="" aria-pressed="true">All</button>
+        <button type="button" data-minutes="1440" aria-pressed="false">Last 24 h</button>
+        <button type="button" data-minutes="180" aria-pressed="false">3 h</button>
+        <button type="button" data-minutes="10" aria-pressed="false">10 min</button>
+      </div>
+      <div class="range">
+        <input id="start" type="datetime-local" step="1" aria-label="Start">
+        <span class="muted" aria-hidden="true">–</span>
+        <input id="end" type="datetime-local" step="1" aria-label="End">
+      </div>
+      <select id="ad" aria-label="Ad"><option value="">All ads</option></select>
+      <select id="bin" aria-label="Group by">
+        <option value="auto">Group: auto</option>
+        <option value="minute">By minute</option>
+        <option value="hour">By hour</option>
+        <option value="day">By day</option>
+        <option value="week">By week</option>
+      </select>
+    </div>
+
+    <p class="none" id="none" hidden>No faces or log entries match these filters. Try a wider time range.</p>
+
+    <div id="data">
+      <section class="summary" aria-label="Summary">
+        <div class="total">
+          <h2>Faces detected</h2>
+          <p class="figure" id="total">0</p>
+        </div>
+        <div class="mix">
+          <div class="split" id="split" aria-hidden="true"><i class="man"></i><i class="woman"></i><i class="neutral"></i></div>
+          <dl>
+            <div><dt>{{ key('man', 'Man') }}</dt><dd><b id="Man">0</b> <span id="ManShare"></span></dd></div>
+            <div><dt>{{ key('woman', 'Woman') }}</dt><dd><b id="Woman">0</b> <span id="WomanShare"></span></dd></div>
+            <div><dt>{{ key('neutral', 'Neutral') }}</dt><dd><b id="Neutral">0</b> <span id="NeutralShare"></span></dd></div>
+          </dl>
+        </div>
+        <dl class="facts">
+          <dt id="peakLabel">Busiest hour</dt><dd id="peak">—</dd>
+          <dt>Log entries</dt><dd id="rows">0</dd>
+          <dt>Average speed</dt><dd id="fps">—</dd>
+        </dl>
+      </section>
+
+      <section class="panel-chart">
+        <div class="chart-head">
+          <h2 id="chartTitle">Faces per hour</h2>
+          <p class="legend" aria-hidden="true"><span>{{ key('man line', 'Man') }}</span><span>{{ key('woman line', 'Woman') }}</span><span>{{ key('neutral line', 'Neutral') }}</span></p>
+        </div>
+        <div class="chart-box"><canvas id="chart" role="img" aria-label="Line chart of faces detected over time. The same figures are in the table below."></canvas></div>
+        <p class="note">Each face is counted every time an entry is logged, so these are sightings, not unique people. Neutral faces could not be classified.</p>
+        <details id="tableToggle">
+          <summary>View as table</summary>
+          <div class="table-wrap tall">
+            <table>
+              <thead><tr><th scope="col">Time</th><th scope="col">Man</th><th scope="col">Woman</th><th scope="col">Neutral</th></tr></thead>
+              <tbody id="seriesBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section id="adsSection">
+        <h2>Ads on screen</h2>
+        <div class="table-wrap">
+          <table class="ads">
+            <thead><tr><th scope="col">Ad</th><th scope="col">Share of log entries</th><th scope="col">Man</th><th scope="col">Woman</th><th scope="col">Neutral</th></tr></thead>
+            <tbody id="adsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

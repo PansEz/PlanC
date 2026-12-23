@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My account — PlanC{% endblock %}
+{% set active = current_user.has_active_plan %}
+{% block content %}
+<section class="card panel wide">
+  <h1>My account</h1>
+  <dl class="facts">
+    <dt>Email</dt><dd>{{ current_user.email }}</dd>
+    <dt>Plan</dt><dd>{{ current_user.plan.label if current_user.plan else '—' }}</dd>
+    <dt>Status</dt><dd><span class="badge {{ 'on' if active }}">{{ 'Active' if active else 'Expired' }}</span></dd>
+    <dt>Valid until</dt><dd>{{ current_user.expires_at.strftime('%d %b %Y, %H:%M') ~ ' UTC' if current_user.expires_at else '—' }}</dd>
+  </dl>
+  <h2>Renew or change plan</h2>
+  <form method="post" action="{{ url_for('billing.subscribe') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% with selected = current_user.plan.key if current_user.plan else 'monthly' %}{% include "_plans.html" %}{% endwith %}
+    <button class="btn accent block">Continue to payment</button>
+  </form>
+  <a class="btn outline" href="{{ url_for('dashboard.dashboard') }}">Go to dashboard</a>
+</section>
+{% endblock %}
