@@ -192,3 +192,9 @@ The ads advertise nothing real, and their audio has been removed.
 
 InsightFace's pretrained models are also offered for **non-commercial research** only. See
 the [InsightFace licence notes](https://github.com/deepinsight/insightface#license).
+
+## License
+
+The source code is released under the [MIT License](LICENSE). It does not cover the ad videos
+in `ads/`, the picture `static/img/hero.png`, the Inter font or the InsightFace models, which
+keep their own terms.
